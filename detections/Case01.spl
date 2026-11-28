@@ -1,0 +1,23 @@
+/*
+Case 01 — Repeated Network Logon Failures
+Saved report: SOC - Repeated Network Logon Failures
+Source: latest sanitized Case 01 report (generalized SPL shown in the report).
+
+This public template omits the private lab endpoint host filter. Add an approved
+host constraint before using it in a real environment. It is a reference query,
+not a byte-for-byte export from the live Splunk instance.
+*/
+index=main source="WinEventLog:Security" earliest=-7d "<EventID>4625</EventID>"
+| rex field=_raw "Name='TargetUserName'>(?<user>[^<]*)"
+| rex field=_raw "Name='IpAddress'>(?<src_ip>[^<]*)"
+| rex field=_raw "Name='SubStatus'>(?<substatus>[^<]*)"
+| rex field=_raw "Name='LogonType'>(?<logon_type>[^<]*)"
+| eval substatus=lower(substatus), logon_type=tonumber(logon_type)
+| where logon_type=3 AND substatus="0xc000006a"
+| where user!="" AND src_ip!="" AND src_ip!="-" AND src_ip!="::1" AND src_ip!="127.0.0.1"
+| sort 0 _time
+| streamstats time_window=5m count as failures by src_ip user
+| where failures>=5
+| stats max(failures) as max_failures latest(_time) as last_failure by src_ip user
+| eval last_failure=strftime(last_failure,"%Y-%m-%d %H:%M:%S")
+| table last_failure user src_ip max_failures

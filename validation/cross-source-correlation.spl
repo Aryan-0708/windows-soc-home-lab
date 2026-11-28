@@ -1,0 +1,23 @@
+index=main "SOC-CHAIN-TEST-20261126"
+(source="WinEventLog:Security" OR source="WinEventLog:Microsoft-Windows-Sysmon/Operational")
+| rex field=_raw "<EventID>(?<event_id>\d+)</EventID>"
+| where event_id="4688" OR event_id="1"
+| rex field=_raw "Name='NewProcessId'>(?<new_pid_hex>[^<]*)</Data>"
+| rex field=_raw "Name='ProcessId'>(?<raw_pid>[^<]*)</Data>"
+| rex field=_raw "Name='ParentProcessId'>(?<sys_parent_pid>[^<]*)</Data>"
+| rex field=_raw "Name='NewProcessName'>(?<sec_image>[^<]*)</Data>"
+| rex field=_raw "Name='Image'>(?<sys_image>[^<]*)</Data>"
+| rex field=_raw "Name='ParentProcessName'>(?<sec_parent>[^<]*)</Data>"
+| rex field=_raw "Name='ParentImage'>(?<sys_parent>[^<]*)</Data>"
+| rex field=_raw "Name='ProcessGuid'>(?<process_guid>[^<]*)</Data>"
+| rex field=_raw "Name='ParentProcessGuid'>(?<parent_process_guid>[^<]*)</Data>"
+| eval evidence_source=if(event_id="4688","Security 4688","Sysmon 1")
+| eval normalized_pid=case(event_id="4688",tonumber(replace(new_pid_hex,"^0x",""),16),event_id="1",tonumber(raw_pid))
+| eval normalized_parent_pid=case(event_id="4688",tonumber(replace(raw_pid,"^0x",""),16),event_id="1",tonumber(sys_parent_pid))
+| eval process_name=if(event_id="4688",sec_image,sys_image)
+| eval parent_name=if(event_id="4688",sec_parent,sys_parent)
+| stats values(evidence_source) as sources values(process_name) as process_name values(parent_name) as parent_name values(normalized_parent_pid) as parent_pid values(process_guid) as process_guid values(parent_process_guid) as parent_process_guid min(_time) as first_seen max(_time) as last_seen count as event_records by normalized_pid
+| eval source_match=if(mvcount(sources)=2,"Corroborated","Review")
+| eval parent_pid_match=if(mvcount(parent_pid)=1,"Consistent","Review")
+| table normalized_pid process_name parent_name parent_pid sources process_guid parent_process_guid event_records source_match parent_pid_match first_seen last_seen
+| sort first_seen

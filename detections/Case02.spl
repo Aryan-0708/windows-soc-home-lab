@@ -1,0 +1,23 @@
+/*
+Case 02 — PowerShell Encoded Command Execution
+Saved report: SOC - PowerShell Encoded Command Execution
+Source: latest sanitized Case 02 report. The report explicitly describes this
+as a sanitized reconstruction, not a byte-for-byte export.
+
+The -enc alias is included in the predicate but was not separately tested in
+the recorded lab scenario. The encoded argument is deliberately omitted from
+the output table so the query does not disclose a full Base64 command string.
+*/
+index=main earliest=-7d "<EventID>1</EventID>"
+| rex field=_raw "Name='Image'>(?<image>[^<]*)"
+| rex field=_raw "Name='CommandLine'>(?<command_line>[^<]*)"
+| rex field=_raw "Name='ProcessGuid'>(?<process_guid>[^<]*)"
+| rex field=_raw "Name='ProcessId'>(?<process_id>[^<]*)"
+| rex field=_raw "Name='ParentImage'>(?<parent_image>[^<]*)"
+| rex field=_raw "Name='ParentProcessId'>(?<parent_process_id>[^<]*)"
+| rex field=_raw "Name='User'>(?<user>[^<]*)"
+| eval process_name=replace(lower(image),"^.*\\\\",""), command_lower=lower(command_line)
+| where process_name="powershell.exe" OR process_name="pwsh.exe"
+| where match(command_lower,"(^|\s)-(enc|encodedcommand)(\s|$)")
+| eval detection_reason="PowerShell encoded-command parameter detected"
+| table _time image process_id parent_image parent_process_id detection_reason

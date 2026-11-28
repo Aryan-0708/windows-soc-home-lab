@@ -1,0 +1,37 @@
+# Local exports and sensitive evidence
+*.evtx
+*.pcap
+*.pcapng
+*.etl
+*.log
+*.json
+*.jsonl
+*.raw
+*.dump
+*.dmp
+
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+*credentials*
+*secret*
+*password*
+inputs.conf
+outputs.conf
+server.conf
+web.conf
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Local tooling / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.tmp
+*.bak

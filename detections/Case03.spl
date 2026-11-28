@@ -1,0 +1,45 @@
+/*
+Case 03 — PowerShell -> CMD -> PowerShell Process Chain
+Saved report: SOC - PowerShell CMD PowerShell Process Chain
+
+The latest sanitized Case 03 report documents the behavior and states that the
+saved implementation uses join-style correlation. It does not print the full
+saved SPL. This is therefore a generalized reference reconstruction of that
+logic, not a byte-for-byte export.
+
+It matches (1) cmd.exe launched by PowerShell and (2) a child PowerShell whose
+ParentProcessGuid matches that CMD ProcessGuid, requiring the child event to
+follow the CMD event within five minutes. Validate raw XML field names/source
+against the target Splunk deployment before reuse. The join approach is suited
+to a small lab dataset; review scale limits for production.
+*/
+index=main earliest=-7d "<EventID>1</EventID>" source="WinEventLog:Microsoft-Windows-Sysmon/Operational"
+| rex field=_raw "Name='Image'>(?<image>[^<]*)"
+| rex field=_raw "Name='ProcessGuid'>(?<process_guid>[^<]*)"
+| rex field=_raw "Name='ProcessId'>(?<process_id>[^<]*)"
+| rex field=_raw "Name='ParentImage'>(?<parent_image>[^<]*)"
+| rex field=_raw "Name='ParentProcessGuid'>(?<parent_process_guid>[^<]*)"
+| rex field=_raw "Name='ParentProcessId'>(?<parent_process_id>[^<]*)"
+| rex field=_raw "Name='CommandLine'>(?<command_line>[^<]*)"
+| eval image_name=replace(lower(image),"^.*\\\\",""), parent_image_name=replace(lower(parent_image),"^.*\\\\","")
+| where image_name="cmd.exe" AND (parent_image_name="powershell.exe" OR parent_image_name="pwsh.exe")
+| rename process_guid as cmd_process_guid process_id as cmd_process_id parent_process_guid as root_parent_guid parent_process_id as root_parent_pid _time as cmd_time image as cmd_image parent_image as root_parent_image command_line as cmd_command_line
+| fields cmd_process_guid cmd_process_id root_parent_guid root_parent_pid cmd_time cmd_image root_parent_image cmd_command_line
+| join type=inner max=0 cmd_process_guid [
+    search index=main earliest=-7d "<EventID>1</EventID>" source="WinEventLog:Microsoft-Windows-Sysmon/Operational"
+    | rex field=_raw "Name='Image'>(?<image>[^<]*)"
+    | rex field=_raw "Name='ProcessGuid'>(?<process_guid>[^<]*)"
+    | rex field=_raw "Name='ProcessId'>(?<process_id>[^<]*)"
+    | rex field=_raw "Name='ParentImage'>(?<parent_image>[^<]*)"
+    | rex field=_raw "Name='ParentProcessGuid'>(?<parent_process_guid>[^<]*)"
+    | rex field=_raw "Name='ParentProcessId'>(?<parent_process_id>[^<]*)"
+    | rex field=_raw "Name='CommandLine'>(?<command_line>[^<]*)"
+    | eval image_name=replace(lower(image),"^.*\\\\",""), parent_image_name=replace(lower(parent_image),"^.*\\\\","")
+    | where (image_name="powershell.exe" OR image_name="pwsh.exe") AND parent_image_name="cmd.exe"
+    | rename parent_process_guid as cmd_process_guid process_guid as child_process_guid process_id as child_process_id parent_process_id as child_parent_pid _time as child_time image as child_image parent_image as child_parent_image command_line as child_command_line
+    | fields cmd_process_guid child_process_guid child_process_id child_parent_pid child_time child_image child_parent_image child_command_line
+]
+| where child_time>=cmd_time AND child_time<=cmd_time+300
+| eval detection_reason="PowerShell -> CMD -> child PowerShell process chain"
+| table cmd_time child_time root_parent_image root_parent_pid cmd_image cmd_process_id child_image child_process_id child_parent_pid detection_reason cmd_command_line child_command_line
+| sort 0 cmd_time

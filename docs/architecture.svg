@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Windows SOC Home Lab Architecture</title>
+  <desc id="desc">Machine A hosts a Kali Linux virtual machine and a Windows endpoint virtual machine. Kali generates controlled network test traffic to the Windows endpoint. The Windows endpoint collects Sysmon, Windows Security and PowerShell logs through the Splunk Universal Forwarder and forwards them over TCP 9997 to Splunk Enterprise 10.4.2 on Machine B. Splunk indexes the events and presents saved searches, reports and a SOC dashboard.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f9fc"/><stop offset="1" stop-color="#edf3f8"/></linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16344f"/><stop offset="1" stop-color="#245b82"/></linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#17324a" flood-opacity=".12"/></filter>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#2672a8"/></marker>
+    <marker id="arrowRed" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#bd5b55"/></marker>
+    <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#398468"/></marker>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#1d2e3b}
+      .title{font-size:38px;font-weight:700;fill:#15324b}
+      .subtitle{font-size:18px;fill:#607586}
+      .machine{font-size:25px;font-weight:700;fill:#15324b}
+      .machineSub{font-size:15px;fill:#607586}
+      .cardTitle{font-size:23px;font-weight:700;fill:#15324b}
+      .label{font-size:16px;fill:#334b5d}
+      .small{font-size:14px;fill:#526979}
+      .tiny{font-size:12px;fill:#617989}
+      .white{fill:#fff}
+      .chip{font-size:14px;font-weight:600}
+      .arrowLabel{font-size:15px;font-weight:700}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1600" height="125" fill="#fff" opacity=".92"/>
+  <text x="70" y="66" class="title">Windows SOC Home Lab</text>
+  <text x="72" y="98" class="subtitle">Two-machine architecture • endpoint telemetry • Splunk detection &amp; investigation</text>
+  <rect x="1280" y="48" width="245" height="42" rx="21" fill="#e7f2ec"/>
+  <circle cx="1305" cy="69" r="7" fill="#398468"/>
+  <text x="1322" y="75" class="chip" fill="#286a50">SANITIZED OVERVIEW</text>
+
+  <!-- Machine A host -->
+  <rect x="55" y="165" width="895" height="755" rx="26" fill="#fff" stroke="#c8d7e2" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="55" y="165" width="895" height="93" rx="26" fill="#eaf1f6"/>
+  <path d="M55 232 L55 258 L950 258 L950 232" fill="#eaf1f6"/>
+  <rect x="83" y="190" width="48" height="43" rx="9" fill="url(#navy)"/>
+  <rect x="91" y="198" width="32" height="23" rx="3" fill="none" stroke="#fff" stroke-width="2"/>
+  <path d="M98 226 H116 M107 221 V226" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <text x="151" y="211" class="machine">MACHINE A — VMware host</text>
+  <text x="151" y="237" class="machineSub">Runs the isolated lab virtual machines</text>
+
+  <!-- Kali card -->
+  <rect x="95" y="295" width="360" height="205" rx="19" fill="#f8fbfd" stroke="#c7d9e5" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="95" y="295" width="360" height="55" rx="19" fill="#e7eef5"/>
+  <path d="M95 331 V350 H455 V331" fill="#e7eef5"/>
+  <circle cx="126" cy="322" r="14" fill="#293d56"/>
+  <path d="M118 321 L126 313 L134 321 L126 330 Z" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="153" y="330" class="cardTitle">Kali Linux VM</text>
+  <text x="120" y="386" class="label">Controlled test source</text>
+  <rect x="120" y="410" width="145" height="31" rx="15" fill="#fbeeed"/>
+  <text x="192" y="431" class="chip" text-anchor="middle" fill="#9a4540">SMB auth tests</text>
+  <rect x="278" y="410" width="145" height="31" rx="15" fill="#fbeeed"/>
+  <text x="350" y="431" class="chip" text-anchor="middle" fill="#9a4540">Nmap SYN scan</text>
+  <text x="120" y="472" class="small">Authorized lab traffic only</text>
+
+  <!-- Windows Endpoint card -->
+  <rect x="500" y="295" width="400" height="540" rx="19" fill="#f8fbfd" stroke="#a9c2d3" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="500" y="295" width="400" height="62" rx="19" fill="#e7f0f7"/>
+  <path d="M500 338 V357 H900 V338" fill="#e7f0f7"/>
+  <rect x="526" y="311" width="34" height="32" rx="5" fill="#2672a8"/>
+  <path d="M532 318 H554 M532 325 H554 M532 332 H548" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <text x="575" y="335" class="cardTitle">Windows Endpoint VM</text>
+  <text x="530" y="389" class="label" font-weight="700">Endpoint telemetry sources</text>
+
+  <rect x="530" y="410" width="340" height="55" rx="11" fill="#edf5fb" stroke="#c8dbe8"/>
+  <circle cx="555" cy="437" r="10" fill="#2672a8"/>
+  <path d="M550 437 H560 M555 432 V442" stroke="#fff" stroke-width="1.8"/>
+  <text x="578" y="443" class="label" font-weight="700">Sysmon</text>
+  <text x="825" y="443" class="small" text-anchor="end">1 • 3 • 22</text>
+
+  <rect x="530" y="477" width="340" height="55" rx="11" fill="#edf5fb" stroke="#c8dbe8"/>
+  <circle cx="555" cy="504" r="10" fill="#2672a8"/>
+  <path d="M550 504 H560 M555 499 V509" stroke="#fff" stroke-width="1.8"/>
+  <text x="578" y="501" class="label" font-weight="700">Windows Security Auditing</text>
+  <text x="578" y="520" class="tiny">Events 4624 • 4625 • 4688 • 5157</text>
+
+  <rect x="530" y="544" width="340" height="55" rx="11" fill="#edf5fb" stroke="#c8dbe8"/>
+  <circle cx="555" cy="571" r="10" fill="#2672a8"/>
+  <path d="M550 571 H560 M555 566 V576" stroke="#fff" stroke-width="1.8"/>
+  <text x="578" y="565" class="label" font-weight="700">PowerShell Script Block Logging</text>
+  <text x="578" y="585" class="tiny">Event 4104</text>
+
+  <!-- Internal collector -->
+  <path d="M700 610 V643" stroke="#2672a8" stroke-width="3" marker-end="url(#arrowBlue)"/>
+  <rect x="530" y="650" width="340" height="82" rx="13" fill="#e3f0fa" stroke="#79a9ca" stroke-width="2"/>
+  <rect x="550" y="670" width="33" height="33" rx="6" fill="#2672a8"/>
+  <path d="M557 679 H576 M557 686 H576 M557 693 H571" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <text x="600" y="681" class="label" font-weight="700">Splunk Universal Forwarder</text>
+  <text x="600" y="707" class="small">Collects and forwards Windows event logs</text>
+  <rect x="530" y="755" width="340" height="48" rx="10" fill="#f1f6f9"/>
+  <text x="700" y="785" text-anchor="middle" class="small">Local endpoint tests: encoded PowerShell • process chain</text>
+
+  <!-- Lab traffic arrow -->
+  <path d="M455 405 H478 V380 H500" fill="none" stroke="#bd5b55" stroke-width="4" stroke-dasharray="10 8" marker-end="url(#arrowRed)"/>
+  <rect x="345" y="365" width="145" height="28" rx="14" fill="#fff0ef" stroke="#edc4c1"/>
+  <text x="417" y="384" text-anchor="middle" class="arrowLabel" fill="#994944">Test traffic</text>
+
+  <!-- Machine B -->
+  <rect x="1010" y="165" width="535" height="755" rx="26" fill="#fff" stroke="#c8d7e2" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="1010" y="165" width="535" height="93" rx="26" fill="#eaf1f6"/>
+  <path d="M1010 232 L1010 258 L1545 258 L1545 232" fill="#eaf1f6"/>
+  <rect x="1040" y="190" width="48" height="43" rx="9" fill="url(#navy)"/>
+  <rect x="1050" y="197" width="28" height="8" rx="2" fill="none" stroke="#fff" stroke-width="2"/>
+  <rect x="1050" y="209" width="28" height="8" rx="2" fill="none" stroke="#fff" stroke-width="2"/>
+  <text x="1105" y="211" class="machine">MACHINE B</text>
+  <text x="1105" y="237" class="machineSub">SIEM / analysis workstation</text>
+
+  <!-- Receiver -->
+  <rect x="1060" y="315" width="435" height="118" rx="17" fill="#edf5fb" stroke="#a9c7dc" stroke-width="2"/>
+  <rect x="1087" y="339" width="47" height="47" rx="8" fill="#2672a8"/>
+  <path d="M1097 350 H1124 M1097 359 H1124 M1097 368 H1120" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <text x="1154" y="356" class="cardTitle">Splunk Enterprise</text>
+  <text x="1154" y="384" class="label">Version 10.4.2 • Receiver TCP 9997</text>
+  <text x="1154" y="410" class="small">Receives forwarded endpoint telemetry</text>
+
+  <!-- Arrow telemetry -->
+  <path d="M870 690 H965 V375 H1060" fill="none" stroke="#2672a8" stroke-width="5" marker-end="url(#arrowBlue)"/>
+  <rect x="909" y="510" width="137" height="54" rx="12" fill="#eaf4fb" stroke="#b8d3e5"/>
+  <text x="977" y="532" text-anchor="middle" class="arrowLabel" fill="#1d628f">Forwarded logs</text>
+  <text x="977" y="551" text-anchor="middle" class="small">TCP 9997</text>
+
+  <!-- Data into index -->
+  <path d="M1277 433 V486" stroke="#398468" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <rect x="1090" y="500" width="375" height="83" rx="14" fill="#eaf4ef" stroke="#afd2bf" stroke-width="2"/>
+  <circle cx="1122" cy="541" r="15" fill="#398468"/>
+  <path d="M1115 541 H1129 M1122 534 V548" stroke="#fff" stroke-width="2"/>
+  <text x="1151" y="535" class="label" font-weight="700">Splunk index: main</text>
+  <text x="1151" y="561" class="small">Indexed Windows and Sysmon events</text>
+
+  <!-- Reports -->
+  <path d="M1277 584 V636" stroke="#398468" stroke-width="4" marker-end="url(#arrowGreen)"/>
+  <rect x="1060" y="650" width="435" height="202" rx="17" fill="#f8fbfd" stroke="#c7d9e5" stroke-width="2"/>
+  <text x="1090" y="689" class="cardTitle">SOC analysis &amp; reporting</text>
+  <rect x="1090" y="711" width="375" height="38" rx="9" fill="#edf5fb"/>
+  <text x="1107" y="736" class="label">4 saved detection searches / reports</text>
+  <rect x="1090" y="758" width="375" height="38" rx="9" fill="#eaf4ef"/>
+  <text x="1107" y="783" class="label">SOC Overview dashboard • 4 panels</text>
+  <text x="1090" y="827" class="small">Manual investigation views (not scheduled alerts)</text>
+
+  <!-- Footnote -->
+  <line x1="70" y1="952" x2="1530" y2="952" stroke="#cbd8e1" stroke-width="2"/>
+  <text x="75" y="979" class="tiny">Role-based labels; no private IP addresses, hostnames, usernames, account names or process GUIDs shown.</text>
+  <text x="1525" y="979" text-anchor="end" class="tiny">Controlled home-lab simulations • Not a production SOC deployment</text>
+</svg>

@@ -1,0 +1,24 @@
+/*
+Case 04 — Blocked TCP Multi-Port Reconnaissance
+Saved report: SOC - Blocked TCP Multi-Port Reconnaissance
+Source: latest sanitized Case 04 report (generalized SPL shown in the report).
+
+Replace <TARGET_WINDOWS_ENDPOINT> with the authorized Splunk host value, or
+remove the host filter for a suitably scoped authorized dataset. Do not publish
+your actual endpoint identifier in this template.
+*/
+index=main host="<TARGET_WINDOWS_ENDPOINT>" source="WinEventLog:Security" earliest=-7d "<EventID>5157</EventID>"
+| rex field=_raw "Name='Application'>(?<application>[^<]*)"
+| rex field=_raw "Name='SourceAddress'>(?<source_ip>[^<]*)"
+| rex field=_raw "Name='SourcePort'>(?<source_port>[^<]*)"
+| rex field=_raw "Name='DestAddress'>(?<destination_ip>[^<]*)"
+| rex field=_raw "Name='DestPort'>(?<destination_port>[^<]*)"
+| rex field=_raw "Name='Protocol'>(?<protocol>[^<]*)"
+| eval protocol=tonumber(protocol), destination_port=tonumber(destination_port)
+| where protocol=6 AND source_ip!="" AND destination_ip!="" AND isnotnull(destination_port)
+| sort 0 _time
+| streamstats time_window=5m count as blocked_attempts dc(destination_port) as unique_destination_ports values(destination_port) as destination_ports by source_ip destination_ip protocol
+| where unique_destination_ports>=3
+| eval detection_reason="Multiple TCP destination ports blocked within a rolling five-minute window"
+| table _time source_ip destination_ip protocol destination_port blocked_attempts unique_destination_ports destination_ports application detection_reason
+| sort 0 _time
